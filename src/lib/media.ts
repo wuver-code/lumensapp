@@ -1,7 +1,7 @@
 // Browser-side helpers for compressing images and recording short voice notes.
 // Everything stays on-device until encrypted and sent.
 
-export async function compressImage(file: File, maxDim = 1024, quality = 0.72): Promise<string> {
+export async function compressImageBlob(file: File, maxDim = 1024, quality = 0.72): Promise<Blob> {
   const bitmap = await createImageBitmap(file);
   const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
   const w = Math.round(bitmap.width * scale);
@@ -9,9 +9,20 @@ export async function compressImage(file: File, maxDim = 1024, quality = 0.72): 
   const canvas = document.createElement("canvas");
   canvas.width = w;
   canvas.height = h;
-  const ctx = canvas.getContext("2d")!;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Could not prepare image");
   ctx.drawImage(bitmap, 0, 0, w, h);
-  return canvas.toDataURL("image/jpeg", quality);
+  bitmap.close();
+  return new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (blob) resolve(blob);
+      else reject(new Error("Could not compress image"));
+    }, "image/jpeg", quality);
+  });
+}
+
+export async function compressImage(file: File, maxDim = 1024, quality = 0.72): Promise<string> {
+  return blobToDataUrl(await compressImageBlob(file, maxDim, quality));
 }
 
 export async function blobToDataUrl(blob: Blob): Promise<string> {

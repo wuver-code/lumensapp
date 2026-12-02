@@ -61,6 +61,47 @@ export async function decryptFrom(theirPubJwk: string, payload: { iv: string; ct
   return new TextDecoder().decode(pt);
 }
 
+export type EncryptedMediaKey = { iv: string; ct: string };
+
+export async function encryptMediaFor(theirPubJwk: string, plaintext: Blob): Promise<{
+  ciphertext: Blob;
+  fileIv: string;
+  keyEnvelope: EncryptedMediaKey;
+}> {
+  const fileKey = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, true, ["encrypt", "decrypt"]);
+  const fileIv = crypto.getRandomValues(new Uint8Array(12));
+  const rawKey = await crypto.subtle.exportKey("raw", fileKey);
+  const ciphertext = await crypto.subtle.encrypt(
+    { name: "AES-GCM", iv: fileIv },
+    fileKey,
+    await plaintext.arrayBuffer(),
+  );
+  const keyEnvelope = await encryptFor(theirPubJwk, b64(rawKey));
+
+  return {
+    ciphertext: new Blob([ciphertext], { type: "application/octet-stream" }),
+    fileIv: b64(fileIv.buffer),
+    keyEnvelope,
+  };
+}
+
+export async function decryptMediaFrom(
+  theirPubJwk: string,
+  ciphertext: Blob,
+  fileIv: string,
+  keyEnvelope: EncryptedMediaKey,
+  mimeType: string,
+): Promise<Blob> {
+  const rawKey = unb64(await decryptFrom(theirPubJwk, keyEnvelope));
+  const fileKey = await crypto.subtle.importKey("raw", rawKey, { name: "AES-GCM" }, false, ["decrypt"]);
+  const plaintext = await crypto.subtle.decrypt(
+    { name: "AES-GCM", iv: unb64(fileIv) },
+    fileKey,
+    await ciphertext.arrayBuffer(),
+  );
+  return new Blob([plaintext], { type: mimeType });
+}
+
 // ---- Backup / restore the device keypair so users can move between devices ----
 
 export function exportKeypairBackup(): string {

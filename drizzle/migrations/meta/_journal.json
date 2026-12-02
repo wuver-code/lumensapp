@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796208557798,
+      "tag": "0000_secure_chat_media_storage",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796208596447,
+      "tag": "0001_allow_persisted_media_messages",
+      "breakpoints": true
+    }
+  ]
+}
