@@ -24,6 +24,7 @@ export type Database = {
           to_user: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           from_user: string
@@ -50,6 +51,7 @@ export type Database = {
           joined_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           conversation_id: string
           joined_at?: string
@@ -79,6 +81,7 @@ export type Database = {
           last_message_at: string
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -109,6 +112,7 @@ export type Database = {
           payment_tx_hash: string | null
           sender_id: string
         }
+        ComputedFields: never
         Insert: {
           content?: string | null
           conversation_id: string
@@ -155,6 +159,7 @@ export type Database = {
           username: string | null
           wallet_address: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -193,6 +198,7 @@ export type Database = {
           memo: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           address: string
           created_at?: string
@@ -220,6 +226,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           pin_hash: string
@@ -246,6 +253,7 @@ export type Database = {
           tx_hash: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           counterparty?: string | null
@@ -284,6 +292,7 @@ export type Database = {
           username: string | null
           wallet_address: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string | null
