@@ -12,7 +12,6 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AnalyticsRouteImport } from './routes/analytics'
 import { Route as AuthRouteImport } from './routes/auth'
-import { Route as ChatRouteImport } from './routes/chat'
 import { Route as ContactsRouteImport } from './routes/contacts'
 import { Route as FindRouteImport } from './routes/find'
 import { Route as KeysRouteImport } from './routes/keys'
@@ -25,7 +24,9 @@ import { Route as SendRouteImport } from './routes/send'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as TrustlinesRouteImport } from './routes/trustlines'
 import { Route as WalletRouteImport } from './routes/wallet'
+import { Route as ChatIndexRouteImport } from './routes/chat.index'
 import { Route as ChatIdRouteImport } from './routes/chat.$id'
+import { Route as ProfileIndexRouteImport } from './routes/profile.index'
 import { Route as ProfileUserIdRouteImport } from './routes/profile.$userId'
 import { Route as TxHashRouteImport } from './routes/tx.$hash'
 import { Route as WalletDepositRouteImport } from './routes/wallet.deposit'
@@ -46,11 +47,6 @@ const AnalyticsRoute = AnalyticsRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ChatRoute = ChatRouteImport.update({
-  id: '/chat',
-  path: '/chat',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactsRoute = ContactsRouteImport.update({
@@ -113,10 +109,20 @@ const WalletRoute = WalletRouteImport.update({
   path: '/wallet',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ChatIndexRoute = ChatIndexRouteImport.update({
+  id: '/chat/',
+  path: '/chat/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ChatIdRoute = ChatIdRouteImport.update({
-  id: '/$id',
-  path: '/$id',
-  getParentRoute: () => ChatRoute,
+  id: '/chat/$id',
+  path: '/chat/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileIndexRoute = ProfileIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ProfileRoute,
 } as any)
 const ProfileUserIdRoute = ProfileUserIdRouteImport.update({
   id: '/$userId',
@@ -153,7 +159,6 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/analytics': typeof AnalyticsRoute
   '/auth': typeof AuthRoute
-  '/chat': typeof ChatRouteWithChildren
   '/contacts': typeof ContactsRoute
   '/find': typeof FindRoute
   '/keys': typeof KeysRoute
@@ -173,17 +178,17 @@ export interface FileRoutesByFullPath {
   '/wallet/swap': typeof WalletSwapRoute
   '/wallet/transfer': typeof WalletTransferRoute
   '/wallet/withdraw': typeof WalletWithdrawRoute
+  '/chat/': typeof ChatIndexRoute
+  '/profile/': typeof ProfileIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/analytics': typeof AnalyticsRoute
   '/auth': typeof AuthRoute
-  '/chat': typeof ChatRouteWithChildren
   '/contacts': typeof ContactsRoute
   '/find': typeof FindRoute
   '/keys': typeof KeysRoute
   '/new-chat': typeof NewChatRoute
-  '/profile': typeof ProfileRouteWithChildren
   '/receive': typeof ReceiveRoute
   '/reset-password': typeof ResetPasswordRoute
   '/scan': typeof ScanRoute
@@ -198,13 +203,14 @@ export interface FileRoutesByTo {
   '/wallet/swap': typeof WalletSwapRoute
   '/wallet/transfer': typeof WalletTransferRoute
   '/wallet/withdraw': typeof WalletWithdrawRoute
+  '/chat': typeof ChatIndexRoute
+  '/profile': typeof ProfileIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/analytics': typeof AnalyticsRoute
   '/auth': typeof AuthRoute
-  '/chat': typeof ChatRouteWithChildren
   '/contacts': typeof ContactsRoute
   '/find': typeof FindRoute
   '/keys': typeof KeysRoute
@@ -224,6 +230,8 @@ export interface FileRoutesById {
   '/wallet/swap': typeof WalletSwapRoute
   '/wallet/transfer': typeof WalletTransferRoute
   '/wallet/withdraw': typeof WalletWithdrawRoute
+  '/chat/': typeof ChatIndexRoute
+  '/profile/': typeof ProfileIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -231,7 +239,6 @@ export interface FileRouteTypes {
     | '/'
     | '/analytics'
     | '/auth'
-    | '/chat'
     | '/contacts'
     | '/find'
     | '/keys'
@@ -251,17 +258,17 @@ export interface FileRouteTypes {
     | '/wallet/swap'
     | '/wallet/transfer'
     | '/wallet/withdraw'
+    | '/chat/'
+    | '/profile/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/analytics'
     | '/auth'
-    | '/chat'
     | '/contacts'
     | '/find'
     | '/keys'
     | '/new-chat'
-    | '/profile'
     | '/receive'
     | '/reset-password'
     | '/scan'
@@ -276,12 +283,13 @@ export interface FileRouteTypes {
     | '/wallet/swap'
     | '/wallet/transfer'
     | '/wallet/withdraw'
+    | '/chat'
+    | '/profile'
   id:
     | '__root__'
     | '/'
     | '/analytics'
     | '/auth'
-    | '/chat'
     | '/contacts'
     | '/find'
     | '/keys'
@@ -301,13 +309,14 @@ export interface FileRouteTypes {
     | '/wallet/swap'
     | '/wallet/transfer'
     | '/wallet/withdraw'
+    | '/chat/'
+    | '/profile/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AnalyticsRoute: typeof AnalyticsRoute
   AuthRoute: typeof AuthRoute
-  ChatRoute: typeof ChatRouteWithChildren
   ContactsRoute: typeof ContactsRoute
   FindRoute: typeof FindRoute
   KeysRoute: typeof KeysRoute
@@ -320,7 +329,9 @@ export interface RootRouteChildren {
   SettingsRoute: typeof SettingsRoute
   TrustlinesRoute: typeof TrustlinesRoute
   WalletRoute: typeof WalletRouteWithChildren
+  ChatIdRoute: typeof ChatIdRoute
   TxHashRoute: typeof TxHashRoute
+  ChatIndexRoute: typeof ChatIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -344,13 +355,6 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/chat': {
-      id: '/chat'
-      path: '/chat'
-      fullPath: '/chat'
-      preLoaderRoute: typeof ChatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contacts': {
@@ -437,12 +441,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WalletRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/chat/': {
+      id: '/chat/'
+      path: '/chat'
+      fullPath: '/chat/'
+      preLoaderRoute: typeof ChatIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/chat/$id': {
       id: '/chat/$id'
-      path: '/$id'
+      path: '/chat/$id'
       fullPath: '/chat/$id'
       preLoaderRoute: typeof ChatIdRouteImport
-      parentRoute: typeof ChatRoute
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile/': {
+      id: '/profile/'
+      path: '/'
+      fullPath: '/profile/'
+      preLoaderRoute: typeof ProfileIndexRouteImport
+      parentRoute: typeof ProfileRoute
     }
     '/profile/$userId': {
       id: '/profile/$userId'
@@ -489,22 +507,14 @@ declare module '@tanstack/react-router' {
   }
 }
 
-interface ChatRouteChildren {
-  ChatIdRoute: typeof ChatIdRoute
-}
-
-const ChatRouteChildren: ChatRouteChildren = {
-  ChatIdRoute: ChatIdRoute,
-}
-
-const ChatRouteWithChildren = ChatRoute._addFileChildren(ChatRouteChildren)
-
 interface ProfileRouteChildren {
   ProfileUserIdRoute: typeof ProfileUserIdRoute
+  ProfileIndexRoute: typeof ProfileIndexRoute
 }
 
 const ProfileRouteChildren: ProfileRouteChildren = {
   ProfileUserIdRoute: ProfileUserIdRoute,
+  ProfileIndexRoute: ProfileIndexRoute,
 }
 
 const ProfileRouteWithChildren =
@@ -531,7 +541,6 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AnalyticsRoute: AnalyticsRoute,
   AuthRoute: AuthRoute,
-  ChatRoute: ChatRouteWithChildren,
   ContactsRoute: ContactsRoute,
   FindRoute: FindRoute,
   KeysRoute: KeysRoute,
@@ -544,7 +553,9 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsRoute: SettingsRoute,
   TrustlinesRoute: TrustlinesRoute,
   WalletRoute: WalletRouteWithChildren,
+  ChatIdRoute: ChatIdRoute,
   TxHashRoute: TxHashRoute,
+  ChatIndexRoute: ChatIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { UserPlus, PenSquare } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
 
-export const Route = createFileRoute("/chat")({
+export const Route = createFileRoute("/chat/")({
   component: ChatHome,
   head: () => ({ meta: [
     { title: "Chats — seyo!" },

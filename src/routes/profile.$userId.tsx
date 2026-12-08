@@ -1,10 +1,13 @@
-import { createFileRoute, Link, useParams } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate, useParams } from "@tanstack/react-router";
 import { ArrowLeft, MessageCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { Avatar } from "@/components/Avatar";
 import { AppHeader } from "@/components/AppHeader";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
+import { openDirectConversation } from "@/lib/conversations";
 
 export const Route = createFileRoute("/profile/$userId")({
   component: ContactProfile,
@@ -30,9 +33,11 @@ type ContactProfile = {
 function ContactProfile() {
   const { userId } = useParams({ from: "/profile/$userId" });
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [p, setP] = useState<ContactProfile | null>(null);
   const [allowed, setAllowed] = useState<boolean | null>(null);
   const [loading, setLoading] = useState(true);
+  const [openingChat, setOpeningChat] = useState(false);
 
   useEffect(() => {
     if (!user) return;
@@ -50,6 +55,19 @@ function ContactProfile() {
       setLoading(false);
     })();
   }, [user, userId]);
+
+  const openChat = async () => {
+    if (!user || openingChat) return;
+    setOpeningChat(true);
+    try {
+      const conversationId = await openDirectConversation(user.id, userId);
+      await navigate({ to: "/chat/$id", params: { id: conversationId } });
+    } catch (error: unknown) {
+      toast.error(error instanceof Error ? error.message : "Could not open this chat.");
+    } finally {
+      setOpeningChat(false);
+    }
+  };
 
   return (
     <>
@@ -84,12 +102,14 @@ function ContactProfile() {
               <Row label="Stellar wallet" value={p.wallet_address} mono />
             </div>
 
-            <Link
-              to="/find"
-              className="mt-5 w-full inline-flex items-center justify-center gap-2 rounded-full bg-foreground text-background font-semibold py-3.5"
+            <Button
+              type="button"
+              onClick={openChat}
+              disabled={!user || openingChat}
+              className="mt-5 h-auto w-full rounded-full bg-foreground py-3.5 font-semibold text-background hover:bg-foreground/90"
             >
-              <MessageCircle className="h-4 w-4" /> Open chat
-            </Link>
+              <MessageCircle className="h-4 w-4" /> {openingChat ? "Opening chat…" : "Open chat"}
+            </Button>
           </>
         )}
       </div>

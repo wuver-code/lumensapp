@@ -437,7 +437,7 @@ function ChatRoom() {
         </div>
       </header>
       <main className="flex-1 px-4 py-4 space-y-2 overflow-y-auto">
-        {!peerKey && (
+        {peerId && !peerKey && (
           <p className="text-center text-xs text-muted-foreground py-8">
             Waiting for the other person to open seyo! to exchange keys…
           </p>

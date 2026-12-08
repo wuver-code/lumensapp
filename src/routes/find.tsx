@@ -6,6 +6,7 @@ import { useAuth } from "@/lib/auth";
 import { toast } from "sonner";
 import { Avatar } from "@/components/Avatar";
 import { AppHeader } from "@/components/AppHeader";
+import { openDirectConversation } from "@/lib/conversations";
 
 export const Route = createFileRoute("/find")({
   component: Find,
@@ -48,6 +49,7 @@ function Find() {
   const [contacts, setContacts] = useState<Profile[]>([]);
   const [requestTarget, setRequestTarget] = useState<Profile | null>(null);
   const [requestNote, setRequestNote] = useState("");
+  const [startingChatId, setStartingChatId] = useState<string | null>(null);
 
   const load = async () => {
     if (!user) return;
@@ -164,34 +166,16 @@ function Find() {
   };
 
   const startChat = async (otherId: string) => {
-    if (!user) return;
-    // Reuse an existing 1:1 conversation if one already exists
-    const { data: myConvs } = await supabase
-      .from("conversation_members").select("conversation_id").eq("user_id", user.id);
-    const myIds = (myConvs ?? []).map((m) => m.conversation_id);
-    if (myIds.length) {
-      const { data: shared } = await supabase
-        .from("conversation_members").select("conversation_id")
-        .eq("user_id", otherId).in("conversation_id", myIds);
-      const existing = shared?.[0]?.conversation_id;
-      if (existing) return navigate({ to: "/chat/$id", params: { id: existing } });
+    if (!user || startingChatId !== null) return;
+    setStartingChatId(otherId);
+    try {
+      const conversationId = await openDirectConversation(user.id, otherId);
+      await navigate({ to: "/chat/$id", params: { id: conversationId } });
+    } catch (error: unknown) {
+      toast.error(error instanceof Error ? error.message : "Could not open this chat.");
+    } finally {
+      setStartingChatId(null);
     }
-
-    const { data: conv, error } = await supabase
-      .from("conversations")
-      .insert({ created_by: user.id, is_group: false })
-      .select().single();
-    if (error || !conv) return toast.error(error?.message ?? "Failed to create chat");
-    // Insert self first so is_conversation_member() passes when adding the peer
-    const { error: e1 } = await supabase
-      .from("conversation_members")
-      .insert({ conversation_id: conv.id, user_id: user.id });
-    if (e1) return toast.error(e1.message);
-    const { error: e2 } = await supabase
-      .from("conversation_members")
-      .insert({ conversation_id: conv.id, user_id: otherId });
-    if (e2) return toast.error(e2.message);
-    navigate({ to: "/chat/$id", params: { id: conv.id } });
   };
 
   const isContact = (id: string) => contacts.some((c) => c.id === id);
@@ -270,7 +254,9 @@ function Find() {
                   <p className="text-xs text-muted-foreground truncate">{p.phone ?? p.username ?? ""}</p>
                 </div>
                 {isContact(p.id) ? (
-                  <button onClick={() => startChat(p.id)} className="text-xs font-semibold rounded-full bg-foreground text-background px-3 py-1.5">Chat</button>
+                  <button onClick={() => startChat(p.id)} disabled={startingChatId !== null} className="text-xs font-semibold rounded-full bg-foreground text-background px-3 py-1.5 disabled:opacity-50">
+                    {startingChatId === p.id ? "Opening…" : "Chat"}
+                  </button>
                 ) : isPending(p.id) ? (
                   <span className="text-xs text-muted-foreground">Pending</span>
                 ) : (
@@ -291,10 +277,10 @@ function Find() {
         ) : (
           <div className="glass-strong rounded-3xl p-2">
             {contacts.map((p) => (
-              <button key={p.id} onClick={() => startChat(p.id)} className="flex w-full items-center gap-3 rounded-2xl p-3 hover:bg-accent/40 text-left">
+              <button key={p.id} onClick={() => startChat(p.id)} disabled={startingChatId !== null} className="flex w-full items-center gap-3 rounded-2xl p-3 hover:bg-accent/40 text-left disabled:opacity-50">
                 <Avatar name={p.display_name} url={p.avatar_url} />
                 <span className="flex-1 font-medium truncate">{p.display_name ?? p.username}</span>
-                <span className="text-xs text-muted-foreground">Chat →</span>
+                <span className="text-xs text-muted-foreground">{startingChatId === p.id ? "Opening…" : "Chat →"}</span>
               </button>
             ))}
           </div>

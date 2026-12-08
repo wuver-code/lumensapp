@@ -8,7 +8,8 @@
 
 ## Direct user-to-user chat
 
-- [ ] Reuse or create one-to-one conversations from people search, accepted contacts, and contact profiles.
+- [x] Reuse or create one-to-one conversations from people search, accepted contacts, and contact profiles.
+- [x] Render the Chats list and personal profile as index routes so their detail pages open independently.
 - [ ] Add locally decrypted previews and live updates to the inbox without exposing server ciphertext.
 - [ ] Show clear loading and unavailable states in a conversation.
 - [ ] Verify profile-to-chat navigation and encrypted persistence with available signed-in test data.

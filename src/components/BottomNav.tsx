@@ -7,7 +7,11 @@ export function BottomNav() {
   const path = useRouterState({ select: (s) => s.location.pathname });
 
   if (!user) return null;
-  if (path.startsWith("/auth") || path.startsWith("/reset-password") || path.startsWith("/chat/")) return null;
+  if (
+    path.startsWith("/auth") ||
+    path.startsWith("/reset-password") ||
+    (path.startsWith("/chat/") && path !== "/chat/")
+  ) return null;
 
   const tabs = [
     { id: "home",    to: "/" as const,        Icon: Home },
